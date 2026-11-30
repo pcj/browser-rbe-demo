@@ -86,14 +86,11 @@ Protobuf build executed six remote actions. The browser-built descriptor
 matched the local descriptor byte for byte. The benchmark script also
 ran all 64 fanout actions remotely in four tabs.
 
-The full mixed graph passed on the Ubuntu ARM64 browser pool in a resumed
-validation run that reused completed actions. The Go builder and standard
-library still ran in Chromium, taking about 7 and 16 minutes respectively.
-The resulting Go executable ran in a clean browser guest. The Java JAR
-and Protobuf descriptor matched their local counterparts byte for byte. The full mixed target also
-passed in eight Chromium tabs on the Ubuntu reference setup, reusing
-verified cache entries from the preceding validation runs. The Go builder,
-standard library, report compilation, and link all ran in browser workers.
+The full mixed graph passed in eight Chromium tabs on the Ubuntu reference
+setup. The resumed run reused completed actions. The Go builder and
+standard library still ran in Chromium, taking about 7 and 16 minutes
+respectively. The resulting Go executable ran in a clean browser guest.
+The Java JAR and Protobuf descriptor matched the local builds byte for byte.
 
 ## Benchmark
 
