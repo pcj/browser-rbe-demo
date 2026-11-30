@@ -56,7 +56,9 @@ cat bazel-bin/workloads/shell/execution-platform.txt
    128 MiB admission limit. A development worker with 768 MiB of guest RAM
    and a 1.5 GiB declared-input cap is the reference setup. A cold Go SDK
    bootstrap can take several minutes. For uncached mixed trials, use a
-   scheduler action timeout of 30 minutes.
+   scheduler action timeout of 30 minutes. The worker needs
+   [directory output support](https://github.com/bazel-contrib/bcr-frontend/pull/590)
+   for the Go standard library.
 
    ```sh
    bazel build --config=browser-rbe --config=benchmark //:mixed
@@ -74,8 +76,9 @@ when changing the system toolchain.
 The [BCR browser worker’s development server](https://github.com/bazel-contrib/bcr-frontend/blob/main/tools/browser-execution-worker/serve.mjs)
 can serve a guest disk from `BCR_BROWSER_GUEST_IMAGE`. Set the guest
 RAM in the development worker if your deployed worker has a fixed lower
-limit. The small smoke and Protobuf targets also run against the stock
-BusyBox worker with `--config=portable-guest`.
+limit. In the reference test, the stock 256 MiB guest ran out of Java heap
+while building the JDK classpath. The small smoke and Protobuf targets also
+run against the stock BusyBox worker with `--config=portable-guest`.
 
 The local build has been checked with all five languages. In a loopback
 scheduler test with stock Chromium browser workers, the portable smoke and
