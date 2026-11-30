@@ -4,7 +4,7 @@ build --java_language_version=21
 build --tool_java_language_version=21
 
 # Use the same C/C++ toolchain for both ARM64 lanes.
-build:linux-arm64 --extra_toolchains=@browser_gcc//:linux_arm64
+build:linux-arm64 --extra_toolchains=//toolchains/ubuntu:arm64_gcc
 
 build:rbe --config=linux-arm64
 build:rbe --spawn_strategy=remote
@@ -23,6 +23,7 @@ build:native-arm64-rbe --platforms=//platforms:native_arm64
 build:native-arm64-rbe --host_platform=//platforms:native_arm64
 build:native-arm64-rbe --extra_execution_platforms=//platforms:native_arm64
 
+build:portable-guest --extra_toolchains=@browser_gcc//:linux_arm64
 build:portable-guest --shell_executable=/bin/sh
 
 build:benchmark --noremote_accept_cached

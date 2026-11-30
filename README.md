@@ -50,10 +50,11 @@ cat bazel-bin/workloads/shell/execution-platform.txt
    ```
 
 4. Use a browser guest with a Linux ARM64 glibc userspace and Bash for the
-   full mixed graph. The stock Java and Rust execution toolchains need
-   glibc in the guest, and the Rust toolchain inputs exceed a 128 MiB
-   admission limit. For development, start with a 1 GiB declared-input cap
-   and 768 MiB of guest RAM, then adjust based on worker telemetry.
+   full mixed graph. The reference environment is Ubuntu 24.04 ARM64
+   with GCC and G++ 13 and binutils in the guest image. Java and Rust use
+   the SDKs supplied by their Bazel toolchains. The Rust inputs exceed a
+   128 MiB admission limit. A development worker with 768 MiB of guest RAM
+   and a 1.5 GiB declared-input cap is the reference setup.
 
    ```sh
    bazel build --config=browser-rbe --config=benchmark //:mixed
@@ -63,8 +64,16 @@ The browser config selects `OSFamily=Linux`, `Arch=arm64`, and
 `workerRuntime=browser` and disables local action fallback. The probe output
 should be `Linux aarch64`. Use the invocation ID in the scheduler to confirm
 which browser workers ran the actions. The native ARM64 config uses the
-same packaged C++ toolchain and expects its own native-pool endpoint or
-instance in `.bazelrc.local`.
+same Ubuntu GCC toolchain as the full browser lane. It expects its own
+native-pool endpoint or instance in `.bazelrc.local`. Use the same guest
+userspace and compiler versions for comparisons, and a new cache instance
+when changing the system toolchain.
+
+The [BCR browser worker’s development server](https://github.com/bazel-contrib/bcr-frontend/blob/main/tools/browser-execution-worker/serve.mjs)
+can serve a guest disk from `BCR_BROWSER_GUEST_IMAGE`. Set the guest
+RAM in the development worker if your deployed worker has a fixed lower
+limit. The small smoke and Protobuf targets also run against the stock
+BusyBox worker with `--config=portable-guest`.
 
 ## Benchmark
 
@@ -88,7 +97,7 @@ for cold trials. Record the worker revision, browser version, guest image,
 number of online slots, and cache state alongside the measurements. Use
 the same targets and job count when comparing execution lanes.
 
-The C++ toolchain uses the pinned
+The portable C++ toolchain uses the pinned
 [bazel-contrib musl toolchain release](https://github.com/bazel-contrib/musl-toolchain/releases/tag/v0.2.0).
 Its Bazel packaging is adapted from the browser toolchain experiment in
 Abseil. The other workloads use the standard Bzlmod language rules.

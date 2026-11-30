@@ -1,0 +1,80 @@
+load("@rules_cc//cc/private/toolchain:unix_cc_toolchain_config.bzl", "cc_toolchain_config")
+load("@rules_cc//cc/toolchains:cc_toolchain.bzl", "cc_toolchain")
+
+# These tools are in the Ubuntu 24.04 ARM64 worker image. Keep the image
+# identical on both pools and use a different cache instance when it changes.
+filegroup(name = "guest_tools")
+
+cc_toolchain_config(
+    name = "config",
+    abi_libc_version = "glibc",
+    abi_version = "aarch64",
+    compiler = "gcc",
+    cpu = "aarch64",
+    cxx_builtin_include_directories = [
+        "/usr/include/c++/13",
+        "/usr/include/aarch64-linux-gnu/c++/13",
+        "/usr/include/c++/13/backward",
+        "/usr/lib/gcc/aarch64-linux-gnu/13/include",
+        "/usr/local/include",
+        "/usr/include/aarch64-linux-gnu",
+        "/usr/include",
+    ],
+    cxx_flags = ["-std=c++17"],
+    host_system_name = "aarch64-linux-gnu",
+    link_libs = [
+        "-lstdc++",
+        "-lm",
+    ],
+    target_libc = "glibc",
+    target_system_name = "aarch64-linux-gnu",
+    tool_paths = {
+        "ar": "/usr/bin/ar",
+        "cpp": "/usr/bin/cpp",
+        "dwp": "/usr/bin/dwp",
+        "gcc": "/usr/bin/gcc",
+        "gcov": "/usr/bin/gcov",
+        "ld": "/usr/bin/ld",
+        "nm": "/usr/bin/nm",
+        "objcopy": "/usr/bin/objcopy",
+        "objdump": "/usr/bin/objdump",
+        "strip": "/usr/bin/strip",
+    },
+    toolchain_identifier = "ubuntu-arm64-gcc13",
+    unfiltered_compile_flags = [
+        "-fno-canonical-system-headers",
+        "-Wno-builtin-macro-redefined",
+        "-D__DATE__=\"redacted\"",
+        "-D__TIME__=\"redacted\"",
+        "-D__TIMESTAMP__=\"redacted\"",
+    ],
+)
+
+cc_toolchain(
+    name = "cc",
+    all_files = ":guest_tools",
+    ar_files = ":guest_tools",
+    as_files = ":guest_tools",
+    compiler_files = ":guest_tools",
+    dwp_files = ":guest_tools",
+    linker_files = ":guest_tools",
+    objcopy_files = ":guest_tools",
+    strip_files = ":guest_tools",
+    supports_param_files = True,
+    toolchain_config = ":config",
+    toolchain_identifier = "ubuntu-arm64-gcc13",
+)
+
+_ARM64_LINUX = [
+    "@platforms//cpu:aarch64",
+    "@platforms//os:linux",
+]
+
+toolchain(
+    name = "arm64_gcc",
+    exec_compatible_with = _ARM64_LINUX,
+    target_compatible_with = _ARM64_LINUX,
+    toolchain = ":cc",
+    toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
+    visibility = ["//visibility:public"],
+)
