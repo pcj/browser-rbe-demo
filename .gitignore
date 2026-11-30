@@ -1,0 +1,5 @@
+/bazel-*
+/.local-native/
+/.bazelrc.local
+/benchmark-results/
+/__pycache__/

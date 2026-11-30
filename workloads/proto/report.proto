@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package browserver.demo;
+
+import "google/protobuf/timestamp.proto";
+
+message Report {
+  string language = 1;
+  int32 value = 2;
+  google.protobuf.Timestamp observed_at = 3;
+}

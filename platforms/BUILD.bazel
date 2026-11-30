@@ -1,0 +1,28 @@
+package(default_visibility = ["//visibility:public"])
+
+platform(
+    name = "linux_arm64",
+    constraint_values = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:linux",
+    ],
+)
+
+platform(
+    name = "browser_arm64",
+    parents = [":linux_arm64"],
+    exec_properties = {
+        "Arch": "arm64",
+        "OSFamily": "Linux",
+        "workerRuntime": "browser",
+    },
+)
+
+platform(
+    name = "native_arm64",
+    parents = [":linux_arm64"],
+    exec_properties = {
+        "Arch": "arm64",
+        "OSFamily": "Linux",
+    },
+)

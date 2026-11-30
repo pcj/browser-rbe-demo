@@ -1,0 +1,11 @@
+load(":fanout.bzl", "short_actions")
+
+package(default_visibility = ["//visibility:public"])
+
+genrule(
+    name = "probe",
+    outs = ["execution-platform.txt"],
+    cmd = "uname -sm > '$@'",
+)
+
+short_actions(name = "fanout", count = 64)

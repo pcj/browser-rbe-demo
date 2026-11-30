@@ -1,0 +1,15 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_binary(
+    name = "probe",
+    srcs = ["probe.cc"],
+    deps = ["@abseil-cpp//absl/base:config"],
+)
+
+cc_binary(
+    name = "time_demo",
+    srcs = ["time_demo.cc"],
+    deps = ["@abseil-cpp//absl/time"],
+)

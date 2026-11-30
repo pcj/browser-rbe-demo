@@ -1,0 +1,19 @@
+filegroup(
+    name = "smoke",
+    srcs = [
+        "//workloads/shell:probe",
+        "//workloads/cpp:probe",
+    ],
+)
+
+filegroup(
+    name = "mixed",
+    srcs = [
+        ":smoke",
+        "//workloads/cpp:time_demo",
+        "//workloads/go:report",
+        "//workloads/java:report",
+        "//workloads/proto:report",
+        "//workloads/rust:report",
+    ],
+)

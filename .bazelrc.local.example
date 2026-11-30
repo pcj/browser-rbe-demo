@@ -1,0 +1,13 @@
+# Copy this to .bazelrc.local and fill in the executor, cache, and pool instance
+# from your scheduler settings. The workspace ignores .bazelrc.local.
+build:browser-rbe --remote_executor=grpcs://invoke.bazel.grpc.run
+build:browser-rbe --remote_cache=grpcs://invoke.bazel.grpc.run
+build:browser-rbe --remote_instance_name=browser-01
+# build:browser-rbe --remote_header="authorization=Bearer YOUR_CLIENT_TOKEN"
+# build:browser-rbe --bes_backend=grpcs://invoke.bazel.grpc.run
+
+# Point this config at a separate Linux ARM64 native executor or instance.
+# build:native-arm64-rbe --remote_executor=grpcs://YOUR_EXECUTOR
+# build:native-arm64-rbe --remote_cache=grpcs://YOUR_CACHE
+# build:native-arm64-rbe --remote_instance_name=YOUR_NATIVE_INSTANCE
+# build:native-arm64-rbe --remote_header="authorization=Bearer YOUR_CLIENT_TOKEN"

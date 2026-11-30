@@ -1,0 +1,94 @@
+# Bazel remote execution in browser tabs
+
+A small testbed for developing and benchmarking Bazel remote execution with
+Linux ARM64 workers running inside Chromium tabs. The same Bazel targets are
+available for local and native ARM64 controls. Dependency versions and the
+Bazel release are pinned in the workspace.
+
+## Workloads
+
+| Target | What runs |
+| --- | --- |
+| `//:smoke` | A Linux architecture probe and one C++ compile and link using Abseil headers |
+| `//workloads/shell:fanout` | 64 independent short actions for queueing, staging, and slot-count measurements |
+| `//workloads/cpp:time_demo` | An ordinary C++ binary linking Abseil's time and time-zone libraries |
+| `//workloads/go:report` | Pure Go compile and link with the pinned rules_go SDK |
+| `//workloads/java:report` | Java 21 library compilation with the standard Java toolchain |
+| `//workloads/proto:report` | Protobuf descriptor generation with a well-known-type import and prebuilt `protoc` |
+| `//workloads/rust:report` | Rust library compilation with the pinned rules_rust toolchain |
+| `//:mixed` | All five languages plus the architecture probe |
+
+## Run locally
+
+Use Bazelisk or Bazel 8.9.0. A local C++ compiler is needed for the local
+control. Python 3 is needed to prepare the downloadable C++ toolchain for
+the ARM64 lanes and to run the benchmark script.
+
+```sh
+bazel build //:mixed
+cat bazel-bin/workloads/shell/execution-platform.txt
+```
+
+## Run in browser tabs
+
+1. Create or choose a Linux ARM64 browser pool in your scheduler. Open its join
+   link in each participating tab and wait for the workers to come online.
+2. Copy the settings template privately and edit the endpoint, cache, instance
+   name, and optional client credentials to match the pool.
+
+   ```sh
+   install -m 600 .bazelrc.local.example .bazelrc.local
+   ```
+
+3. Start with the small workload. For a worker running the bundled BusyBox
+   environment, add `--config=portable-guest` to use its `/bin/sh`.
+
+   ```sh
+   bazel build --config=browser-rbe --config=benchmark \
+     --remote_download_outputs=all //:smoke
+   cat bazel-bin/workloads/shell/execution-platform.txt
+   ```
+
+4. Use a browser guest with a Linux ARM64 glibc userspace and Bash for the
+   full mixed graph. The stock Java and Rust execution toolchains need
+   glibc in the guest, and the Rust toolchain inputs exceed a 128 MiB
+   admission limit. For development, start with a 1 GiB declared-input cap
+   and 768 MiB of guest RAM, then adjust based on worker telemetry.
+
+   ```sh
+   bazel build --config=browser-rbe --config=benchmark //:mixed
+   ```
+
+The browser config selects `OSFamily=Linux`, `Arch=arm64`, and
+`workerRuntime=browser` and disables local action fallback. The probe output
+should be `Linux aarch64`. Use the invocation ID in the scheduler to confirm
+which browser workers ran the actions. The native ARM64 config uses the
+same packaged C++ toolchain and expects its own native-pool endpoint or
+instance in `.bazelrc.local`.
+
+## Benchmark
+
+```sh
+python3 benchmarks/run.py --config browser-rbe --portable-guest \
+  --label warm-tabs --jobs 8 --runs 3 //workloads/shell:fanout
+python3 benchmarks/run.py --config native-arm64-rbe \
+  --label native-arm64 --jobs 8 --runs 3 //workloads/shell:fanout
+```
+
+Every trial gets a fresh Bazel output base and invocation ID. The script keeps
+a profile, compact execution log, and JSON timing record under the ignored
+`benchmark-results/` directory. It removes the temporary output base after
+the trial. Use a regular build with `--remote_download_outputs=all` to keep
+artifacts for comparison.
+
+Remote trials bypass the remote **action cache** by default, so the actions
+execute again. The shared CAS and any browser-side input cache can still be
+warm. Keep the same workers for warm trials and use fresh browser profiles
+for cold trials. Record the worker revision, browser version, guest image,
+number of online slots, and cache state alongside the measurements. Use
+the same targets and job count when comparing execution lanes.
+
+The C++ toolchain uses the pinned
+[bazel-contrib musl toolchain release](https://github.com/bazel-contrib/musl-toolchain/releases/tag/v0.2.0).
+Its Bazel packaging is adapted from the browser toolchain experiment in
+Abseil. The other workloads use the standard Bzlmod language rules.
