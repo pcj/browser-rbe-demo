@@ -40,12 +40,12 @@ cat bazel-bin/workloads/shell/execution-platform.txt
    install -m 600 .bazelrc.local.example .bazelrc.local
    ```
 
-3. Start with the small workload. For a worker running the bundled BusyBox
-   environment, add `--config=portable-guest` to use its `/bin/sh`.
+3. Start with the small workloads on the stock browser worker. The portable
+   config uses the bundled BusyBox shell and supplies its own C++ compiler.
 
    ```sh
-   bazel build --config=browser-rbe --config=benchmark \
-     --remote_download_outputs=all //:smoke
+   bazel build --config=browser-rbe --config=portable-guest --config=benchmark \
+     --remote_download_outputs=all //:smoke //workloads/proto:report
    cat bazel-bin/workloads/shell/execution-platform.txt
    ```
 
@@ -54,7 +54,9 @@ cat bazel-bin/workloads/shell/execution-platform.txt
    with GCC and G++ 13 and binutils in the guest image. Java and Rust use
    the SDKs supplied by their Bazel toolchains. The Rust inputs exceed a
    128 MiB admission limit. A development worker with 768 MiB of guest RAM
-   and a 1.5 GiB declared-input cap is the reference setup.
+   and a 1.5 GiB declared-input cap is the reference setup. A cold Go SDK
+   bootstrap can take several minutes. For uncached mixed trials, use a
+   scheduler action timeout of at least 20 minutes.
 
    ```sh
    bazel build --config=browser-rbe --config=benchmark //:mixed
@@ -74,6 +76,12 @@ can serve a guest disk from `BCR_BROWSER_GUEST_IMAGE`. Set the guest
 RAM in the development worker if your deployed worker has a fixed lower
 limit. The small smoke and Protobuf targets also run against the stock
 BusyBox worker with `--config=portable-guest`.
+
+The local build has been checked with all five languages. In a loopback
+scheduler test with stock Chromium browser workers, the portable smoke and
+Protobuf build executed six remote actions. The browser-built descriptor
+matched the local descriptor byte for byte. The benchmark script also
+ran all 64 fanout actions remotely in four tabs.
 
 ## Benchmark
 
