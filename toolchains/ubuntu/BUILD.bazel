@@ -22,6 +22,7 @@ cc_toolchain_config(
     ],
     cxx_flags = ["-std=c++17"],
     host_system_name = "aarch64-linux-gnu",
+    link_flags = ["-B/usr/bin"],
     link_libs = [
         "-lstdc++",
         "-lm",

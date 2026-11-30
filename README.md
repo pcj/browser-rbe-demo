@@ -56,7 +56,7 @@ cat bazel-bin/workloads/shell/execution-platform.txt
    128 MiB admission limit. A development worker with 768 MiB of guest RAM
    and a 1.5 GiB declared-input cap is the reference setup. A cold Go SDK
    bootstrap can take several minutes. For uncached mixed trials, use a
-   scheduler action timeout of at least 20 minutes.
+   scheduler action timeout of 30 minutes.
 
    ```sh
    bazel build --config=browser-rbe --config=benchmark //:mixed
