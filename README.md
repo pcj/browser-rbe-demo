@@ -84,7 +84,10 @@ The local build has been checked with all five languages. In a loopback
 scheduler test with stock Chromium browser workers, the portable smoke and
 Protobuf build executed six remote actions. The browser-built descriptor
 matched the local descriptor byte for byte. The benchmark script also
-ran all 64 fanout actions remotely in four tabs.
+ran all 64 fanout actions remotely in four tabs. The full mixed target also
+passed in eight Chromium tabs on the Ubuntu reference setup, reusing
+verified cache entries from the preceding validation runs. The Go builder,
+standard library, report compilation, and link all ran in browser workers.
 
 ## Benchmark
 
